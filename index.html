@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicResolve Pro | Advanced Community Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #f8f8f8 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .view-transition {
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900 min-h-screen">
+
+    <!-- Landing View -->
+    <div id="landing-view" class="min-h-screen flex items-center justify-center p-6 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-blue-50 via-white to-indigo-50">
+        <div class="max-w-4xl w-full text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold mb-8 uppercase tracking-widest animate-bounce">
+                🚀 Hackathon Edition 2.0
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 mb-6 tracking-tight">
+                Empowering <span class="text-blue-600">Local</span> Solutions.
+            </h1>
+            <p class="text-lg text-slate-600 max-w-2xl mx-auto mb-12 leading-relaxed">
+                A professional-grade civic engagement platform designed to bridge the communication gap between citizens and local authorities.
+            </p>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center gap-6">
+                <button onclick="login('citizen')" class="w-full md:w-72 p-8 bg-white rounded-3xl shadow-xl border border-slate-100 hover:border-blue-500 transition-all group relative overflow-hidden text-left">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <i data-lucide="user" class="w-24 h-24 text-blue-600"></i>
+                    </div>
+                    <div class="bg-blue-50 w-12 h-12 rounded-2xl flex items-center justify-center mb-4 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <i data-lucide="user-plus" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Citizen Portal</h3>
+                    <p class="text-sm text-slate-500">Report issues, vote on priorities, and track progress in real-time.</p>
+                </button>
+
+                <button onclick="login('admin')" class="w-full md:w-72 p-8 bg-white rounded-3xl shadow-xl border border-slate-100 hover:border-indigo-600 transition-all group relative overflow-hidden text-left">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <i data-lucide="shield" class="w-24 h-24 text-indigo-600"></i>
+                    </div>
+                    <div class="bg-indigo-50 w-12 h-12 rounded-2xl flex items-center justify-center mb-4 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Authority Login</h3>
+                    <p class="text-sm text-slate-500">Access dashboard, manage logistics, and visualize city health data.</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Shell -->
+    <div id="app-shell" class="hidden flex flex-col min-h-screen">
+        <!-- Navigation -->
+        <nav class="glass sticky top-0 z-[100] border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-20">
+                    <div class="flex items-center gap-3 cursor-pointer group" onclick="showView('dashboard')">
+                        <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200 group-hover:rotate-12 transition-transform">
+                            <i data-lucide="zap" class="text-white w-6 h-6"></i>
+                        </div>
+                        <span class="text-2xl font-black text-slate-900 tracking-tighter">Civic<span class="text-blue-600">Resolve</span></span>
+                    </div>
+
+                    <div class="flex items-center gap-6">
+                        <div class="hidden md:flex items-center gap-2 px-4 py-2 bg-white rounded-2xl border border-slate-100 shadow-sm">
+                            <div id="role-indicator" class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                            <span id="user-display-name" class="text-sm font-bold text-slate-700">Loading...</span>
+                        </div>
+                        <button onclick="logout()" class="p-2.5 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-600 transition-all">
+                            <i data-lucide="log-out" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1">
+            <!-- Global Search & Stats Bar -->
+            <div id="search-bar-container" class="mb-8 flex flex-col md:flex-row gap-4">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5"></i>
+                    <input type="text" id="global-search" oninput="handleSearch()" placeholder="Search by title, location or category..." 
+                           class="w-full pl-12 pr-4 py-4 rounded-2xl border-none shadow-sm focus:ring-2 focus:ring-blue-500 outline-none glass transition-all">
+                </div>
+                <div class="flex gap-2">
+                    <select id="sort-by" onchange="handleSearch()" class="px-4 py-4 rounded-2xl border-none shadow-sm glass outline-none text-slate-600 text-sm font-semibold">
+                        <option value="recent">Most Recent</option>
+                        <option value="votes">Top Voted</option>
+                        <option value="urgent">High Urgency</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view-transition">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    
+                    <!-- Content Area -->
+                    <div class="flex-1 space-y-8">
+                        <!-- Admin Quick View Stats -->
+                        <div id="admin-analytics" class="hidden grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <!-- Injected via JS -->
+                        </div>
+
+                        <!-- Main Grid -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <h2 class="text-2xl font-800 text-slate-900 tracking-tight">Active Issues</h2>
+                                <span id="report-count" class="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold">0 total</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-white p-1 rounded-xl shadow-sm border border-slate-100">
+                                <button onclick="setFilter('all')" class="filter-btn px-4 py-1.5 rounded-lg text-sm font-bold bg-slate-900 text-white transition-all">All</button>
+                                <button onclick="setFilter('reported')" class="filter-btn px-4 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-50 transition-all">Pending</button>
+                                <button onclick="setFilter('solved')" class="filter-btn px-4 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-50 transition-all">Resolved</button>
+                            </div>
+                        </div>
+
+                        <div id="reports-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Cards Injected -->
+                        </div>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="w-full lg:w-80 space-y-6">
+                        <!-- Profile Card -->
+                        <div class="glass p-6 rounded-3xl shadow-sm">
+                            <div class="flex flex-col items-center text-center">
+                                <div id="avatar-large" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-black mb-4 shadow-lg">?</div>
+                                <h3 id="profile-name" class="text-xl font-bold text-slate-900">User Name</h3>
+                                <p id="profile-role" class="text-blue-600 text-xs font-bold uppercase tracking-widest mt-1">Role</p>
+                            </div>
+                            <div class="mt-8 space-y-4">
+                                <button onclick="showView('report-form')" id="btn-report-sidebar" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-lg shadow-blue-100 transition-all flex items-center justify-center gap-2">
+                                    <i data-lucide="plus-circle" class="w-5 h-5"></i> New Report
+                                </button>
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase mb-2">My Impact</p>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm font-bold text-slate-700">Resolved Issues</span>
+                                        <span class="text-lg font-black text-green-600">12</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Visualization (Admin) -->
+                        <div id="admin-chart-card" class="hidden glass p-6 rounded-3xl shadow-sm">
+                            <h4 class="text-sm font-bold text-slate-800 mb-4">Category Distribution</h4>
+                            <canvas id="categoryChart" height="200"></canvas>
+                        </div>
+
+                        <!-- Leaderboard -->
+                        <div class="glass p-6 rounded-3xl shadow-sm">
+                            <h4 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                <i data-lucide="award" class="text-amber-500 w-4 h-4"></i> Top Contributors
+                            </h4>
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold">1</div>
+                                    <div class="flex-1">
+                                        <p class="text-xs font-bold">Community Guardian</p>
+                                        <p class="text-[10px] text-slate-400">42 reports filed</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold">2</div>
+                                    <div class="flex-1">
+                                        <p class="text-xs font-bold">SafeStreet Mike</p>
+                                        <p class="text-[10px] text-slate-400">28 reports filed</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Report View -->
+            <div id="report-form-view" class="hidden max-w-2xl mx-auto view-transition pb-20">
+                <div class="glass p-8 rounded-[2.5rem] shadow-xl border border-white">
+                    <h2 class="text-3xl font-black text-slate-900 mb-2">New Public Report</h2>
+                    <p class="text-slate-500 mb-8">Your contribution helps make our community safer and better for everyone.</p>
+                    
+                    <form id="submission-form" class="space-y-6">
+                        <div>
+                            <label class="text-sm font-800 text-slate-700 mb-2 block uppercase tracking-tight">Issue Headline</label>
+                            <input id="in-title" required placeholder="Describe the issue in 5-6 words..." 
+                                   class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-600 outline-none transition-all">
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-sm font-800 text-slate-700 mb-2 block uppercase tracking-tight">Category</label>
+                                <select id="in-category" class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-600 outline-none transition-all appearance-none">
+                                    <option value="Infrastructure">Infrastructure</option>
+                                    <option value="Sanitation">Sanitation</option>
+                                    <option value="Power & Water">Power & Water</option>
+                                    <option value="Public Safety">Public Safety</option>
+                                    <option value="Traffic">Traffic</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-sm font-800 text-slate-700 mb-2 block uppercase tracking-tight">Urgency Level</label>
+                                <select id="in-urgency" class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-600 outline-none transition-all appearance-none">
+                                    <option value="low">Low (Maintenance)</option>
+                                    <option value="medium">Medium (Priority)</option>
+                                    <option value="high">High (Critical)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-sm font-800 text-slate-700 mb-2 block uppercase tracking-tight">Location Details</label>
+                            <input id="in-location" required placeholder="Intersection, building name, or address..." 
+                                   class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-600 outline-none transition-all">
+                        </div>
+
+                        <div>
+                            <label class="text-sm font-800 text-slate-700 mb-2 block uppercase tracking-tight">Full Description</label>
+                            <textarea id="in-desc" required rows="4" placeholder="Be specific about the problem..." 
+                                      class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-600 outline-none transition-all"></textarea>
+                        </div>
+
+                        <div class="p-8 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 group hover:bg-slate-100 transition-all cursor-pointer">
+                            <i data-lucide="image-plus" class="w-8 h-8 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-sm font-bold">Attach Photographic Evidence</span>
+                        </div>
+
+                        <div class="flex gap-4 pt-4">
+                            <button type="button" onclick="showView('dashboard')" class="flex-1 py-4 px-6 rounded-2xl font-bold text-slate-500 hover:bg-slate-100 transition-all">Cancel</button>
+                            <button type="submit" class="flex-[2] py-4 px-6 rounded-2xl font-bold bg-blue-600 text-white shadow-xl shadow-blue-100 hover:bg-blue-700 transition-all">Post Report</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="details-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div id="modal-content" class="glass w-full max-w-2xl rounded-[2rem] overflow-hidden relative shadow-2xl view-transition">
+            <!-- Injected via JS -->
+        </div>
+    </div>
+
+    <script>
+        // --- ADVANCED STATE MANAGEMENT ---
+        const DEFAULT_REPORTS = [
+            { id: 101, title: "Exposed High-Voltage Cable", desc: "A power line snapped during the storm and is lying across the sidewalk. Extremely dangerous for children near the park.", location: "Park Avenue & 5th St", category: "Power & Water", status: "reported", votes: 142, urgency: "high", author: "Sarah Jenkins", date: "2023-10-24T10:00:00Z", image: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800", history: [{status: 'reported', date: '2023-10-24T10:00:00Z', note: 'Issue flagged by citizen'}] },
+            { id: 102, title: "Massive Pothole Network", desc: "Series of potholes covering almost 30 feet of the road. Cars are forced to drive on the opposite side of the road to avoid damage.", location: "Industrial Sector C", category: "Infrastructure", status: "reviewed", votes: 89, urgency: "medium", author: "Delivery Dave", date: "2023-10-23T14:30:00Z", image: "https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=800", history: [{status: 'reported', date: '2023-10-23T14:30:00Z', note: 'Issue flagged'}, {status: 'reviewed', date: '2023-10-24T09:00:00Z', note: 'Engineering team assigned'}] },
+            { id: 103, title: "Blocked Drainage Pipe", desc: "Sewer main is backing up into the residential street after light rain. Smell is unbearable.", location: "Westview Estates", category: "Sanitation", status: "solved", votes: 215, urgency: "high", author: "Local Resident", date: "2023-10-20T08:15:00Z", image: "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?w=800", history: [{status: 'reported', date: '2023-10-20T08:15:00Z', note: 'Initial report'}, {status: 'solved', date: '2023-10-22T16:00:00Z', note: 'Cleaned by city sanitation'}] }
+        ];
+
+        let state = {
+            user: null,
+            view: 'landing',
+            filter: 'all',
+            reports: [],
+            searchQuery: '',
+            sortBy: 'recent'
+        };
+
+        // --- CORE LOGIC ---
+
+        function init() {
+            const saved = localStorage.getItem('civic_resolve_pro_v2');
+            state.reports = saved ? JSON.parse(saved) : DEFAULT_REPORTS;
+            lucide.createIcons();
+            
+            // Handle form submission
+            document.getElementById('submission-form').addEventListener('submit', handleReportSubmission);
+        }
+
+        function login(role) {
+            state.user = {
+                role: role,
+                name: role === 'admin' ? 'Officer Richards' : 'Alex Volunteer',
+                id: Math.random().toString(36).substr(2, 9)
+            };
+            
+            document.getElementById('landing-view').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            
+            updateUIForRole();
+            showView('dashboard');
+        }
+
+        function logout() {
+            state.user = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('landing-view').classList.remove('hidden');
+        }
+
+        function updateUIForRole() {
+            document.getElementById('user-display-name').innerText = state.user.name;
+            document.getElementById('profile-name').innerText = state.user.name;
+            document.getElementById('profile-role').innerText = state.user.role;
+            document.getElementById('avatar-large').innerText = state.user.name.charAt(0);
+            
+            const adminOnly = document.querySelectorAll('#admin-analytics, #admin-chart-card');
+            adminOnly.forEach(el => el.classList.toggle('hidden', state.user.role !== 'admin'));
+            
+            const citizenOnly = document.querySelectorAll('#btn-report-sidebar, #btn-new-report');
+            citizenOnly.forEach(el => el.classList.toggle('hidden', state.user.role === 'admin'));
+            
+            if(state.user.role === 'admin') {
+                renderAdminStats();
+                initChart();
+            }
+        }
+
+        function showView(viewId) {
+            state.view = viewId;
+            document.getElementById('dashboard-view').classList.toggle('hidden', viewId !== 'dashboard');
+            document.getElementById('report-form-view').classList.toggle('hidden', viewId !== 'report-form');
+            document.getElementById('search-bar-container').classList.toggle('hidden', viewId !== 'dashboard');
+            
+            if (viewId === 'dashboard') renderReports();
+        }
+
+        function setFilter(filter) {
+            state.filter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-900', 'text-white');
+                btn.classList.add('text-slate-500', 'hover:bg-slate-50');
+            });
+            event.target.classList.add('bg-slate-900', 'text-white');
+            renderReports();
+        }
+
+        function handleSearch() {
+            state.searchQuery = document.getElementById('global-search').value.toLowerCase();
+            state.sortBy = document.getElementById('sort-by').value;
+            renderReports();
+        }
+
+        function save() {
+            localStorage.setItem('civic_resolve_pro_v2', JSON.stringify(state.reports));
+        }
+
+        // --- RENDERING ---
+
+        function renderReports() {
+            const grid = document.getElementById('reports-grid');
+            grid.innerHTML = '';
+
+            let filtered = state.reports.filter(r => {
+                const matchesFilter = state.filter === 'all' || r.status === state.filter;
+                const matchesSearch = r.title.toLowerCase().includes(state.searchQuery) || 
+                                     r.location.toLowerCase().includes(state.searchQuery) ||
+                                     r.category.toLowerCase().includes(state.searchQuery);
+                return matchesFilter && matchesSearch;
+            });
+
+            // Sorting
+            filtered.sort((a, b) => {
+                if (state.sortBy === 'votes') return b.votes - a.votes;
+                if (state.sortBy === 'urgent') {
+                    const weight = { high: 3, medium: 2, low: 1 };
+                    return weight[b.urgency] - weight[a.urgency];
+                }
+                return new Date(b.date) - new Date(a.date);
+            });
+
+            document.getElementById('report-count').innerText = `${filtered.length} total`;
+
+            filtered.forEach(report => {
+                const urgencyColor = report.urgency === 'high' ? 'bg-red-500' : report.urgency === 'medium' ? 'bg-amber-500' : 'bg-blue-400';
+                const statusTheme = {
+                    reported: 'bg-amber-50 text-amber-600 border-amber-100',
+                    reviewed: 'bg-blue-50 text-blue-600 border-blue-100',
+                    solved: 'bg-green-50 text-green-600 border-green-100'
+                }[report.status];
+
+                const card = document.createElement('div');
+                card.className = 'glass rounded-[2rem] overflow-hidden card-hover border border-white flex flex-col group';
+                card.innerHTML = `
+                    <div class="h-48 relative overflow-hidden">
+                        <img src="${report.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy">
+                        <div class="absolute top-4 left-4 flex gap-2">
+                            <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter bg-white shadow-sm border border-slate-100">${report.category}</span>
+                        </div>
+                        <div class="absolute top-4 right-4">
+                            <div class="w-3 h-3 rounded-full ${urgencyColor} shadow-[0_0_12px_rgba(255,255,255,0.8)]"></div>
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-extrabold text-xl text-slate-900 tracking-tight leading-tight">${report.title}</h3>
+                            <div class="flex flex-col items-center">
+                                <button onclick="upvote(${report.id})" class="p-2.5 rounded-2xl hover:bg-blue-50 transition-colors group/vote">
+                                    <i data-lucide="arrow-big-up" class="w-6 h-6 text-slate-300 group-hover/vote:text-blue-600 group-hover/vote:fill-blue-600 transition-all"></i>
+                                </button>
+                                <span class="text-xs font-black text-slate-900 -mt-1">${report.votes}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="px-3 py-0.5 rounded-lg text-[10px] font-bold border ${statusTheme} uppercase tracking-widest">${report.status}</span>
+                            <span class="text-slate-400 text-[10px]">•</span>
+                            <span class="text-slate-400 text-[10px] font-medium">${formatDate(report.date)}</span>
+                        </div>
+                        <p class="text-sm text-slate-500 line-clamp-2 mb-6 leading-relaxed">${report.desc}</p>
+                        <div class="mt-auto flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-black">${report.author.charAt(0)}</div>
+                                <span class="text-xs font-bold text-slate-800">${report.author}</span>
+                            </div>
+                            <button onclick="openDetails(${report.id})" class="text-xs font-black text-blue-600 flex items-center gap-1 group/link">
+                                Details <i data-lucide="chevron-right" class="w-3 h-3 group-hover/link:translate-x-1 transition-transform"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function renderAdminStats() {
+            const statsGrid = document.getElementById('admin-analytics');
+            const metrics = [
+                { label: 'Unassigned', val: state.reports.filter(r => r.status === 'reported').length, icon: 'alert-circle', color: 'text-amber-600' },
+                { label: 'Critical Issues', val: state.reports.filter(r => r.urgency === 'high').length, icon: 'flame', color: 'text-red-600' },
+                { label: 'Avg Resolution', val: '2.4d', icon: 'zap', color: 'text-blue-600' },
+                { label: 'Public Satisfaction', val: '92%', icon: 'smile', color: 'text-green-600' }
+            ];
+
+            statsGrid.innerHTML = metrics.map(m => `
+                <div class="glass p-5 rounded-3xl border border-white shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">${m.label}</span>
+                        <i data-lucide="${m.icon}" class="w-4 h-4 ${m.color}"></i>
+                    </div>
+                    <p class="text-2xl font-black text-slate-900">${m.val}</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- ACTIONS ---
+
+        function handleReportSubmission(e) {
+            e.preventDefault();
+            const newId = Date.now();
+            const newReport = {
+                id: newId,
+                title: document.getElementById('in-title').value,
+                desc: document.getElementById('in-desc').value,
+                category: document.getElementById('in-category').value,
+                urgency: document.getElementById('in-urgency').value,
+                location: document.getElementById('in-location').value,
+                status: 'reported',
+                votes: 1,
+                author: state.user.name,
+                date: new Date().toISOString(),
+                image: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800",
+                history: [{ status: 'reported', date: new Date().toISOString(), note: 'Submitted via citizen portal' }]
+            };
+
+            state.reports.unshift(newReport);
+            save();
+            e.target.reset();
+            showView('dashboard');
+            
+            // Notification simulation
+            showToast("Report submitted successfully!");
+        }
+
+        function upvote(id) {
+            const idx = state.reports.findIndex(r => r.id === id);
+            state.reports[idx].votes++;
+            save();
+            renderReports();
+        }
+
+        function openDetails(id) {
+            const report = state.reports.find(r => r.id === id);
+            const modal = document.getElementById('details-modal');
+            const content = document.getElementById('modal-content');
+
+            content.innerHTML = `
+                <div class="relative h-64">
+                    <img src="${report.image}" class="w-full h-full object-cover">
+                    <button onclick="closeModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/40 transition-all">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="p-8">
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-black uppercase tracking-widest">${report.category}</span>
+                        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-[10px] font-black uppercase tracking-widest">${report.urgency} Priority</span>
+                    </div>
+                    <h2 class="text-2xl font-black mb-4">${report.title}</h2>
+                    <div class="flex items-center gap-2 mb-6 text-slate-400">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        <span class="text-sm font-medium">${report.location}</span>
+                    </div>
+                    <p class="text-slate-600 leading-relaxed mb-8">${report.desc}</p>
+                    
+                    <div class="mb-8">
+                        <h4 class="text-xs font-black uppercase text-slate-400 mb-4 tracking-widest">Resolution Progress</h4>
+                        <div class="space-y-4">
+                            ${report.history.map((h, i) => `
+                                <div class="flex gap-4">
+                                    <div class="flex flex-col items-center">
+                                        <div class="w-3 h-3 rounded-full ${i === 0 ? 'bg-blue-600' : 'bg-slate-200'}"></div>
+                                        ${i !== report.history.length - 1 ? '<div class="w-0.5 flex-1 bg-slate-100 my-1"></div>' : ''}
+                                    </div>
+                                    <div class="pb-4">
+                                        <p class="text-sm font-bold text-slate-800 leading-none">${h.status.toUpperCase()}</p>
+                                        <p class="text-[10px] text-slate-400 mt-1">${formatDate(h.date)} • ${h.note}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${state.user.role === 'admin' ? `
+                        <div class="pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                            <div class="flex-1">
+                                <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">Action: Update Status</label>
+                                <select onchange="adminUpdateStatus(${report.id}, this.value)" class="w-full p-4 rounded-2xl bg-slate-50 border-none outline-none font-bold text-sm">
+                                    <option value="reported" ${report.status === 'reported' ? 'selected' : ''}>Flag as Pending</option>
+                                    <option value="reviewed" ${report.status === 'reviewed' ? 'selected' : ''}>Start Review</option>
+                                    <option value="solved" ${report.status === 'solved' ? 'selected' : ''}>Mark as Resolved</option>
+                                </select>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function adminUpdateStatus(id, newStatus) {
+            const idx = state.reports.findIndex(r => r.id === id);
+            const report = state.reports[idx];
+            
+            report.status = newStatus;
+            report.history.push({
+                status: newStatus,
+                date: new Date().toISOString(),
+                note: `Status updated by ${state.user.name}`
+            });
+            
+            save();
+            closeModal();
+            renderReports();
+            if(state.user.role === 'admin') {
+                renderAdminStats();
+                initChart();
+            }
+            showToast(`Report status changed to ${newStatus}`);
+        }
+
+        function closeModal() {
+            document.getElementById('details-modal').classList.add('hidden');
+        }
+
+        // --- UTILS ---
+
+        function formatDate(iso) {
+            const d = new Date(iso);
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'fixed bottom-8 left-1/2 -translate-x-1/2 z-[300] bg-slate-900 text-white px-6 py-3 rounded-2xl text-sm font-bold shadow-2xl animate-in slide-in-from-bottom-4';
+            t.innerText = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('categoryChart')?.getContext('2d');
+            if(!ctx) return;
+
+            const cats = {};
+            state.reports.forEach(r => cats[r.category] = (cats[r.category] || 0) + 1);
+
+            if(window.myChart) window.myChart.destroy();
+            window.myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(cats),
+                    datasets: [{
+                        data: Object.values(cats),
+                        backgroundColor: ['#2563eb', '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    cutout: '70%',
+                    responsive: true
+                }
+            });
+        }
+
+        // --- BOOTSTRAP ---
+        init();
+
+    </script>
+</body>
+</html>
